@@ -7,6 +7,7 @@
 <meta name="description" content="Plataforma de demostración de Grupo Novamed, laboratorio a domicilio. Inicio de sesión de administrador y de hasta 10 empresas en convenio, ingreso de pacientes con orden médica, monto Fonasa nivel 1 y comisión 20%, aceptación de pagos con número de atención e informe en Excel.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f7;--card:#fff;--tx:#1b2430;--mu:#5d6876;--bd:#d8dfe3;--ac:#2a9d9f;--ac2:#1f7a7c;--ok:#1a8f4c;--no:#d23b3b;--wa:#8a6d00}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12171a;--card:#1b2125;--tx:#e9eef0;--mu:#9aa6ae;--bd:#333c42;--ac:#3ab8ba;--ac2:#2a9d9f;--ok:#33b36b;--no:#ee5d5d;--wa:#d9b53a}}
@@ -32,7 +33,7 @@ input[readonly]{opacity:.75}
 button{font:inherit;border:0;border-radius:8px;padding:10px 14px;color:#fff;background:var(--ac2);cursor:pointer}
 button.ok{background:var(--ok)}button.no{background:var(--no)}button.gh{background:transparent;color:var(--ac);border:1px solid var(--bd)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}
-.tabs{display:flex;gap:8px;margin:4px 0}.tabs button{flex:1}.tabs button.off{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.tabs button{flex:1 1 30%;padding:8px 4px;font-size:14px}.tabs button.off{background:transparent;color:var(--ac);border:1px solid var(--bd)}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;color:#fff;white-space:nowrap}
 .b-p{background:var(--wa)}.b-a{background:var(--ok)}.b-r{background:var(--no)}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
@@ -48,6 +49,7 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
 .toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:520px;margin:auto;background:#1b2430;color:#fff;border-radius:10px;padding:12px 14px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}@media(max-width:480px){.g4{grid-template-columns:1fr 1fr}}.g4 div{font-size:11px;color:var(--mu)}.g4 b{display:block;font-size:13px;color:var(--tx);font-weight:500}
 .tube{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.tube:first-child{border-top:0}.kk{display:flex;align-items:center;font-size:15px;color:var(--tx)}.dtb{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:10px;border:1px solid var(--bd)}.st{display:flex;align-items:center;gap:6px}.st button{width:40px;height:40px;border-radius:50%;padding:0;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}.st .v{min-width:34px;text-align:center;font-size:18px;font-weight:600}.st .v.off{color:var(--mu);font-weight:400}
+.mot{background:rgba(210,59,59,.12);color:var(--no);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}.fac{background:rgba(42,157,159,.14);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}.rad{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:6px;color:var(--tx);font-size:15px}.rad input{width:auto}.irow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:15px}.irow:first-child{border-top:0}.irow select{width:84px}.sg{display:grid;grid-template-columns:1.5fr .7fr .7fr .9fr;gap:4px;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid var(--bd)}.sg.h{font-size:11px;color:var(--mu);border-top:0;padding-top:0}.sg span:not(:first-child){text-align:center}.sg select{width:100%;padding:4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,8 +70,35 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
 <section id="app" hidden>
   <div class="row" style="margin:0 0 6px"><span class="mu" id="hello" style="flex:3;align-self:center"></span><button class="gh" id="pwb" style="flex:0 0 auto">Cambiar clave</button><button class="gh" id="bell" hidden aria-label="Notificaciones" style="flex:0 0 auto;position:relative;font-size:18px;padding:6px 12px">🔔<span id="bn" class="bn" hidden></span></button><button class="gh" id="out" style="flex:1">Salir</button></div>
 
-  <div id="adminTabs" class="tabs" hidden><button id="t1">Órdenes</button><button id="t2" class="off">Convenios</button><button id="t3" class="off">Ingresos</button></div>
+  <div id="adminTabs" class="tabs" hidden><button id="t1">Órdenes</button><button id="t4" class="off">Insumos</button><button id="t5" class="off">Inventario</button><button id="t3" class="off">Ingresos</button><button id="t2" class="off">Convenios</button></div>
+  <div id="cTabs" class="tabs" hidden><button id="ct1">Mis órdenes</button><button id="ct2" class="off">Solicitar insumos</button></div>
+  <div id="impaga" class="card" hidden></div>
 
+  <div id="vSup" hidden>
+    <h2>Solicitudes de insumos</h2>
+    <div id="suplist"></div>
+  </div>
+  <div id="vInv" hidden>
+    <div class="card"><h2>Control de tubos por empresa</h2>
+      <div class="mu">Entregados (solicitudes aceptadas) frente a usados (tubos informados en las órdenes). Saldo = lo que la empresa debería tener aún.</div>
+      <div id="invctl"></div></div>
+    <div class="card"><h2>Stock en bodega</h2>
+      <div class="mu">Se descuenta al aceptar una solicitud. Escriba el stock real y toque Guardar.</div>
+      <div id="invstock"></div></div>
+  </div>
+  <div id="vReq" hidden>
+    <div class="card"><h2>Solicitud de insumos</h2>
+      <label style="margin-top:0">Empresa</label><input id="rq_emp" readonly>
+      <label>Nombre de quien solicita</label><input id="rq_nom" maxlength="120"></div>
+    <div class="card"><h2>Insumos (cantidad de 1 a 50)</h2><div id="rq_items"></div></div>
+    <div class="card"><h2>Entrega</h2>
+      <label class="rad"><input type="radio" name="rqe" value="domicilio" checked> Envío a domicilio</label>
+      <input id="rq_dir" placeholder="Indique la dirección de envío" maxlength="200" style="margin-top:6px">
+      <label class="rad"><input type="radio" name="rqe" value="retiro"> Retiro Padre Hurtado — El Trébol 596</label></div>
+    <div class="row"><button class="gh" id="rq_pdf">Descargar PDF</button><button id="rq_send">Guardar y enviar</button></div>
+    <div class="err" id="rq_err"></div>
+    <h2 style="margin-top:18px">Mis solicitudes</h2><div id="rq_list"></div>
+  </div>
   <div id="vConv" hidden>
     <div class="card">
       <h2>Crear usuario de empresa</h2>
@@ -79,6 +108,8 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
       <div class="g"><div><label>Comisión de la empresa (%)</label><input id="cpc" value="20" inputmode="decimal"></div><div><label>Vendedor / ejecutivo (opcional)</label><input id="cvn"></div></div>
       <label>Comisión del vendedor (%)</label><input id="cvp" value="0" inputmode="decimal">
       <div class="mu" id="cnov" style="margin-top:6px"></div>
+      <div class="g"><div><label>Modalidad de pago</label><select id="cpm"><option value="diario">Pago diario</option><option value="semanal">Pago semanal</option></select></div><div><label>Documento</label><select id="cdoc"><option value="boleta">Boleta</option><option value="factura">Factura</option></select></div></div>
+      <div class="mu" style="margin-top:4px">Factura: (monto − comisión) + 19% de IVA. Pago semanal: las órdenes aceptadas quedan con pago pendiente.</div>
       <button id="cb" style="width:100%;margin-top:14px">Crear usuario</button>
       <div class="err" id="ce"></div>
       <div id="cok" style="margin-top:10px"></div>
@@ -89,7 +120,9 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
 
   <div id="vIng" hidden>
     <div class="card"><h2>Ingresos</h2>
-      <div class="mu">Monto nivel 1 Fonasa · órdenes aceptadas</div>
+      <div class="g"><div><label style="margin-top:0">Desde</label><input id="ig1" type="date"></div><div><label style="margin-top:0">Hasta</label><input id="ig2" type="date"></div></div>
+      <div class="mu" style="margin-top:6px">Solo cuentan las órdenes pagadas dentro de estas fechas (hoy por defecto).</div>
+      <div class="mu" style="margin-top:8px">Monto nivel 1 Fonasa · órdenes pagadas</div>
       <div style="font-size:26px;font-weight:600;margin-top:2px" id="k1"></div>
       <div class="mu" id="kn"></div>
       <div class="bar" id="bar"></div>
@@ -103,6 +136,8 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
       <div class="dr"><b>Total</b><b id="k5"></b></div>
       <div class="mu" style="margin-top:6px">Se registra solo al marcar una orden como Aceptado.</div>
     </div>
+    <h2 style="margin-top:18px">Pendiente de pago (todas las fechas)</h2>
+    <div class="card" id="ipend"></div>
     <h2 style="margin-top:18px">Por empresa en convenio</h2>
     <div id="ibyc"></div>
     <h2 style="margin-top:18px">Detalle por orden</h2>
@@ -132,7 +167,7 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
       <label>Otro: escriba cuál es</label><input id="tubo_otro" maxlength="200" placeholder="Si trae otro tubo o frasco, mencione cuál">
       <label>Orden médica (JPG, PNG o PDF)</label>
       <input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
-      <label>Comprobante de transferencia (JPG, PNG o PDF)</label>
+      <label id="lblcmp">Comprobante de transferencia (JPG, PNG o PDF)</label>
       <input id="file2" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
       <div class="g">
         <div><label>Monto nivel 1 Fonasa ($)</label><input id="monto" readonly></div>
@@ -183,8 +218,23 @@ a.btn{display:block;text-align:center;border-radius:8px;padding:10px 14px;text-d
   <label>Vendedor / ejecutivo</label><input id="mvn">
   <label>Comisión del vendedor (%)</label><input id="mvp" inputmode="decimal">
   <div class="mu" id="mnov" style="margin-top:6px"></div>
+  <label>Modalidad de pago</label><select id="mpm"><option value="diario">Pago diario</option><option value="semanal">Pago semanal</option></select>
+  <label>Documento</label><select id="mdoc"><option value="boleta">Boleta</option><option value="factura">Factura</option></select>
   <div class="err" id="merr"></div>
   <div class="row"><button class="gh" id="mcan">Cancelar</button><button id="msave">Guardar</button></div>
+</div></div>
+<div id="amodal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:23;padding:12px;display:flex"><div class="card" style="margin:auto;width:100%;max-width:420px">
+  <h2>Aceptar orden</h2><div class="mu" id="acc_who"></div>
+  <div style="margin:12px 0 4px;font-weight:600">¿Cómo queda el pago?</div>
+  <div class="row"><button style="background:var(--wa)" id="acc_pen">Pago pendiente</button><button class="ok" id="acc_paid">Pagado</button></div>
+  <div class="row"><button class="gh" id="acc_can">Cancelar</button></div>
+</div></div>
+<div id="jmodal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:23;padding:12px;display:flex"><div class="card" style="margin:auto;width:100%;max-width:420px">
+  <h2>Motivo del rechazo</h2><div class="mu" id="rej_who"></div>
+  <label>Escriba el motivo (obligatorio). La empresa lo verá.</label>
+  <textarea id="rej_mot" rows="3" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></textarea>
+  <div class="err" id="rej_err"></div>
+  <div class="row"><button class="gh" id="rej_can">Cancelar</button><button class="no" id="rej_ok">Confirmar rechazo</button></div>
 </div></div>
 <div id="toast" class="toast" hidden></div>
 <div id="emodal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:21;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex"><div class="card" style="margin:auto;width:100%;max-width:720px;max-height:100%;overflow:auto">
@@ -218,12 +268,13 @@ const fdate=s=>s?s.split("-").reverse().join("-"):"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const cpct=()=>me?Number(me.comision_pct):20,r2=n=>Math.round(n*100)/100;let epct=20;
-let me=null,orders=[],convs=[],PI=[],creds={},known=new Set(),ready=false,sel=[],eid=null,esel=[],rid=null;
+let me=null,orders=[],convs=[],PI=[],creds={},known=new Set(),knownR=new Set(),ready=false,sel=[],eid=null,esel=[],rid=null,reqs=[],stock={},curView="o",aid=null,rejCtx=null;
 let ac=null,tPoll=null,tRep=null,tt=null,chan=null,deb=null;
 
 function rutOk(r){const s=r.replace(/[.\-\s]/g,"").toUpperCase();if(!/^\d{7,8}[\dK]$/.test(s))return false;const b=s.slice(0,-1),dv=s.slice(-1);let sum=0,m=2;for(let i=b.length-1;i>=0;i--){sum+=+b[i]*m;m=m===7?2:m+1}const x=11-(sum%11);return dv===(x===11?"0":x===10?"K":String(x))}
 function rutFmt(r){const s=r.replace(/[.\-\s]/g,"").toUpperCase();return s.slice(0,-1).replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+s.slice(-1)}
-const fromRow=r=>({id:r.id,user:r.convenio_id,empresa:r.empresa,nombres:r.nombres,apellidos:r.apellidos,rut:r.rut,fnac:r.fnac,items:r.items,analisis:r.items.map(i=>i.n+" ("+i.c+")"),archivo:r.orden_nombre||"orden",comprobante:r.comprobante_nombre||"comprobante",p1:r.orden_path,p2:r.comprobante_path,monto:r.monto,comision:r.comision,pct:r.pct_empresa==null?20:Number(r.pct_empresa),sede:r.sede||"",tubos:r.tubos||{},otro:r.tubo_otro||"",estado:r.estado,nro:r.nro_atencion||"",aceptado:r.aceptado_at?Date.parse(r.aceptado_at):0,visto:r.visto,editado:r.editado,creado:Date.parse(r.created_at)});
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fromRow=r=>({id:r.id,user:r.convenio_id,empresa:r.empresa,nombres:r.nombres,apellidos:r.apellidos,rut:r.rut,fnac:r.fnac,items:r.items,analisis:r.items.map(i=>i.n+" ("+i.c+")"),archivo:r.orden_nombre||"orden",comprobante:r.comprobante_nombre||"",p1:r.orden_path,p2:r.comprobante_path||"",monto:r.monto,comision:r.comision,pct:r.pct_empresa==null?20:Number(r.pct_empresa),sede:r.sede||"",tubos:r.tubos||{},otro:r.tubo_otro||"",pago:r.pago||"pendiente",pagado:r.pagado_at?Date.parse(r.pagado_at):0,motivo:r.motivo_rechazo||"",doc:r.doc||"boleta",pmod:r.pago_mod||"diario",iva:r.iva||0,total:r.total_pagar||(r.monto-r.comision),estado:r.estado,nro:r.nro_atencion||"",aceptado:r.aceptado_at?Date.parse(r.aceptado_at):0,visto:r.visto,editado:r.editado,creado:Date.parse(r.created_at)});
 
 /* ---------- audio, avisos ---------- */
 function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume()}
@@ -253,8 +304,8 @@ async function enter(fresh){
   me=prof;
   if(!PI.length){const ok=await loadCat();if(!ok){toast("No se pudo cargar el catálogo de exámenes.","⚠ ")}}
   start();
-  known=new Set();ready=false;await sync();
-  if(me.role==="admin")await loadConvs();
+  known=new Set();knownR=new Set();ready=false;await sync();
+  if(me.role==="admin"){await loadConvs();const im=unpaidByEmp();if(im.length)toast("Órdenes impagas: "+im.map(x=>x.name).join(", "),"⚠ ")}
   startTimers();
   if(fresh&&me.must_change)openPw(true);
 }
@@ -263,24 +314,33 @@ async function loadCat(){
   if(error||!data)return false;
   PI=data.map(p=>({c:p.codigo,n:p.nombre,p:p.precio,k:norm(p.codigo+" "+p.nombre)}));return true;
 }
-function toLogin(){stopTimers();me=null;orders=[];convs=[];creds={};$("app").hidden=true;$("login").hidden=false;$("who").textContent="";["modal","emodal","pmodal","rmodal"].forEach(i=>$(i).hidden=true);document.title="Grupo Novamed · Ingreso de pacientes"}
+function toLogin(){stopTimers();me=null;orders=[];convs=[];creds={};$("app").hidden=true;$("login").hidden=false;$("who").textContent="";["modal","emodal","pmodal","rmodal","cmodal","amodal","jmodal"].forEach(i=>$(i).hidden=true);document.title="Grupo Novamed · Ingreso de pacientes"}
 $("out").onclick=async()=>{await sb.auth.signOut();toLogin()};
 sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&me)toLogin()});
 
+function resetDates(){$("fd1").value=$("fd2").value=todayStr()}
 function start(){
   const adm=me.role==="admin";
   $("login").hidden=true;$("app").hidden=false;
   $("who").textContent=adm?"Administrador":me.empresa;
   $("hello").textContent=adm?"Sesión: administrador":"Sesión: "+me.empresa;
-  $("adminTabs").hidden=!adm;$("formCard").hidden=adm;$("filtCard").hidden=false;$("fEmp").hidden=!adm;$("xlbox").hidden=false;$("xl").textContent=adm?"Descargar informe Excel":"Descargar mis órdenes en Excel";
-  ["filt","fpac","fd1","fd2"].forEach(i=>$(i).value="");
+  $("adminTabs").hidden=!adm;$("cTabs").hidden=adm;$("formCard").hidden=adm;$("filtCard").hidden=false;$("fEmp").hidden=!adm;$("xlbox").hidden=false;$("xl").textContent=adm?"Descargar informe Excel":"Descargar mis órdenes en Excel";
+  ["filt","fpac"].forEach(i=>$(i).value="");resetDates();$("ig1").value=$("ig2").value=todayStr();
   $("empresa").value=me.empresa;$("lnks").hidden=adm;$("lblcom").textContent="Comisión "+(adm?20:cpct())+"% ($)";
-  $("listTitle").textContent=adm?"Todas las órdenes":"Mis órdenes";
+  $("lblcmp").textContent=!adm&&me.pago_modalidad==="semanal"?"Comprobante de transferencia (opcional: pago semanal)":"Comprobante de transferencia (JPG, PNG o PDF)";
+  $("listTitle").textContent=adm?"Órdenes":"Mis órdenes";
   $("bell").hidden=!adm;
   show("o");
 }
-function show(v){$("vOrd").hidden=v!=="o";$("vConv").hidden=v!=="c";$("vIng").hidden=v!=="i";$("t1").className=v==="o"?"":"off";$("t2").className=v==="c"?"":"off";$("t3").className=v==="i"?"":"off"}
-$("t1").onclick=()=>show("o");$("t2").onclick=()=>{show("c");loadConvs()};$("t3").onclick=()=>{show("i");renderIng()};
+function show(v){
+  curView=v;
+  const views={o:"vOrd",c:"vConv",i:"vIng",s:"vSup",v:"vInv",r:"vReq"};
+  Object.entries(views).forEach(([k,id])=>$(id).hidden=v!==k);
+  Object.entries({t1:"o",t2:"c",t3:"i",t4:"s",t5:"v",ct1:"o",ct2:"r"}).forEach(([id,k])=>$(id).className=v===k?"":"off");
+  renderImpaga();
+}
+$("t1").onclick=()=>show("o");$("t2").onclick=()=>{show("c");loadConvs()};$("t3").onclick=()=>{show("i");renderIng()};$("t4").onclick=()=>{show("s");renderSup()};$("t5").onclick=()=>{show("v");renderInv()};
+$("ct1").onclick=()=>show("o");$("ct2").onclick=()=>{show("r");renderReq()};
 
 /* ---------- datos ---------- */
 async function loadOrders(silent){
@@ -291,14 +351,26 @@ async function loadOrders(silent){
   orders=data.map(r=>{const o=fromRow(r),sp=splits[o.id];o.vend=sp?sp.com_vendedor:0;o.vname=sp?sp.vendedor:"";o.vpct=sp?Number(sp.pct_vendedor):0;return o});
   const a=document.activeElement,typing=a&&a.tagName==="INPUT"&&a.closest&&a.closest("#list");
   if(!typing)render();
-  renderIng();updBell();return true;
+  renderIng();renderImpaga();updBell();return true;
 }
+async function loadReqs(){
+  const {data,error}=await sb.from("supply_requests").select("*").order("created_at",{ascending:false}).limit(1000);
+  if(error)return false;
+  reqs=data.map(r=>({...r,creado:Date.parse(r.created_at),resuelto:r.resuelto_at?Date.parse(r.resuelto_at):0}));
+  if(me.role==="admin"){const s=await sb.from("insumos_stock").select("*");stock={};(s.data||[]).forEach(x=>stock[x.clave]=x.stock)}
+  renderReq();renderSup();renderInv();updTabs();return true;
+}
+function updTabs(){if(!me||me.role!=="admin")return;const n=reqs.filter(r=>r.estado==="pendiente").length;$("t4").textContent="Insumos"+(n?" ("+n+")":"")}
 async function sync(){
   if(!me)return;
   if(!(await loadOrders(true)))return;
-  const fresh=orders.filter(o=>!known.has(o.id));
-  fresh.forEach(o=>known.add(o.id));
-  if(ready&&fresh.length&&me.role==="admin"){ding();toast("Nueva orden: "+fresh[0].nombres+" "+fresh[0].apellidos+" · "+fresh[0].empresa+(fresh.length>1?" y "+(fresh.length-1)+" más":""))}
+  await loadReqs();
+  const fresh=orders.filter(o=>!known.has(o.id));fresh.forEach(o=>known.add(o.id));
+  const freshR=reqs.filter(r=>!knownR.has(r.id));freshR.forEach(r=>knownR.add(r.id));
+  if(ready&&me.role==="admin"){
+    if(fresh.length){ding();toast("Nueva orden: "+fresh[0].nombres+" "+fresh[0].apellidos+" · "+fresh[0].empresa+(fresh.length>1?" y "+(fresh.length-1)+" más":""))}
+    else if(freshR.length){ding();toast("Nueva solicitud de insumos: "+freshR[0].empresa+(freshR.length>1?" y "+(freshR.length-1)+" más":""))}
+  }
   ready=true;
 }
 async function refreshReport(){await sync();if(me&&me.role==="admin")await loadConvs();stamp()}
@@ -307,7 +379,7 @@ function startTimers(){
   stopTimers();stamp();
   tPoll=setInterval(sync,30000);
   if(me.role==="admin")tRep=setInterval(refreshReport,600000);
-  try{chan=sb.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{clearTimeout(deb);deb=setTimeout(sync,400)}).subscribe()}catch(e){}
+  try{chan=sb.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{clearTimeout(deb);deb=setTimeout(sync,400)}).on("postgres_changes",{event:"*",schema:"public",table:"supply_requests"},()=>{clearTimeout(deb);deb=setTimeout(sync,400)}).subscribe()}catch(e){}
 }
 function stopTimers(){clearInterval(tPoll);clearInterval(tRep);tPoll=tRep=null;if(chan){try{sb.removeChannel(chan)}catch(e){}chan=null}}
 $("bell").onclick=async()=>{
@@ -351,14 +423,14 @@ $("send").onclick=async()=>{
   if(!f)return err.textContent="Adjunta la orden médica.";
   if(!$("sede").value)return err.textContent="Elige la sede donde se entregan las muestras.";
   if(!TB.some(([k])=>tq[k]>0)&&!$("tubo_otro").value.trim())return err.textContent="Indica cuántos tubos o frascos estás ingresando.";
-  if(!f2)return err.textContent="Adjunta el comprobante de transferencia.";
-  for(const x of [f,f2]){if(!MIME[extOf(x)])return err.textContent="Los archivos deben ser JPG, PNG o PDF.";if(x.size>10485760)return err.textContent=x.name+" pesa más de 10 MB."}
+  if(!f2&&me.pago_modalidad!=="semanal")return err.textContent="Adjunta el comprobante de transferencia.";
+  for(const x of [f,f2].filter(Boolean)){if(!MIME[extOf(x)])return err.textContent="Los archivos deben ser JPG, PNG o PDF.";if(x.size>10485760)return err.textContent=x.name+" pesa más de 10 MB."}
   $("send").disabled=true;$("send").textContent="Enviando…";
   try{
-    const base=me.id+"/"+crypto.randomUUID(),p1=base+"-orden."+extOf(f),p2=base+"-comprobante."+extOf(f2),bk=sb.storage.from("documentos");
+    const base=me.id+"/"+crypto.randomUUID(),p1=base+"-orden."+extOf(f),p2=f2?base+"-comprobante."+extOf(f2):"",bk=sb.storage.from("documentos");
     let r=await bk.upload(p1,f,{contentType:MIME[extOf(f)]});if(r.error)throw r.error;
-    r=await bk.upload(p2,f2,{contentType:MIME[extOf(f2)]});if(r.error)throw r.error;
-    const {error}=await sb.from("orders").insert({nombres,apellidos,rut:rutFmt(rut),fnac,items:sel.map(s=>({c:s.c,n:s.n})),monto,comision:Math.round(monto*cpct()/100),orden_path:p1,comprobante_path:p2,orden_nombre:f.name,comprobante_nombre:f2.name,sede:$("sede").value,tubos:{...tq},tubo_otro:$("tubo_otro").value.trim()});
+    if(f2){r=await bk.upload(p2,f2,{contentType:MIME[extOf(f2)]});if(r.error)throw r.error}
+    const {error}=await sb.from("orders").insert({nombres,apellidos,rut:rutFmt(rut),fnac,items:sel.map(s=>({c:s.c,n:s.n})),monto,comision:Math.round(monto*cpct()/100),orden_path:p1,comprobante_path:p2,orden_nombre:f.name,comprobante_nombre:f2?f2.name:"",sede:$("sede").value,tubos:{...tq},tubo_otro:$("tubo_otro").value.trim()});
     if(error)throw error;
     ["nombres","apellidos","rut","fnac","monto","com","file","file2"].forEach(i=>$(i).value="");
     sel=[];drawSel();$("q").value="";$("res").innerHTML="";$("sede").value="";$("tubo_otro").value="";TB.forEach(([k])=>tq[k]=0);drawTubos();
@@ -381,32 +453,47 @@ function visible(){
   });
 }
 ["filt","fpac"].forEach(i=>$(i).addEventListener("input",render));["fd1","fd2"].forEach(i=>$(i).addEventListener("change",render));
-$("fclr").onclick=()=>{["filt","fpac","fd1","fd2"].forEach(i=>$(i).value="");render()};
+$("fclr").onclick=()=>{["filt","fpac"].forEach(i=>$(i).value="");resetDates();render()};
+["ig1","ig2"].forEach(i=>$(i).addEventListener("change",()=>renderIng()));
 const fb=(id,k)=>`<button class="gh sm" data-v="${id}|${k}">Ver</button><button class="gh sm" data-d="${id}|${k}">Descargar</button>`;
+const payBadge=o=>o.estado!=="aceptado"?"":o.pago==="pagado"?'<span class="badge" style="background:#146c43">Pagado</span>':'<span class="badge b-p">Pago pendiente</span>';
+function payLine(o,adm){
+  const neto=o.monto-o.comision;
+  return (o.doc==="factura"?`<div class="fac"><b>Total a pagar (factura):</b> ${clp(o.total)}<br>Neto ${clp(neto)} + IVA 19% ${clp(o.iva)}</div>`:`<div class="fac"><b>Total a pagar (boleta):</b> ${clp(o.total)}</div>`)+(adm?`<div class="fl">Pago ${o.pmod} · Documento: ${o.doc}</div>`:"");
+}
 function render(){
   if(!me)return;
   const rows=visible(),adm=me.role==="admin",L=$("list");
-  $("fcount").textContent=rows.length+(rows.length===1?" orden encontrada":" órdenes encontradas");
-  if(!rows.length){L.innerHTML='<div class="mu">Sin órdenes.</div>';return}
+  const hoy=$("fd1").value===todayStr()&&$("fd2").value===todayStr();
+  $("fcount").textContent=rows.length+(rows.length===1?" orden encontrada":" órdenes encontradas")+(hoy?" · mostrando solo hoy; elija otras fechas para ver el historial":"");
+  if(!rows.length){L.innerHTML='<div class="mu">'+(hoy?"Hoy no hay órdenes registradas. Elija otras fechas para ver el historial.":"Sin órdenes en este período.")+'</div>';return}
   const keep={};L.querySelectorAll("input[data-n]").forEach(i=>keep[i.dataset.n]=i.value);
   L.innerHTML=rows.map(o=>{
     const b=o.estado==="aceptado"?'<span class="badge b-a">Aceptado</span>':o.estado==="rechazado"?'<span class="badge b-r">Rechazado</span>':'<span class="badge b-p">Pendiente</span>';
     let a="";
     if(adm){
-      a=(o.estado==="pendiente"?`<div class="row"><button class="gh" data-e="${o.id}">Editar datos y exámenes</button></div>`:"")+`<div class="row"><button class="ok" data-a="aceptado" data-id="${o.id}">Aceptado</button><button class="no" data-a="rechazado" data-id="${o.id}">Rechazado</button></div>`;
+      if(o.estado==="pendiente")a+=`<div class="row"><button class="gh" data-e="${o.id}">Editar datos y exámenes</button></div>`;
+      a+=`<div class="row"><button class="ok" data-acc="${o.id}">Aceptado</button><button class="no" data-rej="${o.id}">Rechazado</button></div>`;
+      if(o.estado==="aceptado"&&o.pago==="pendiente")a+=`<div class="row"><button class="ok" data-pay="${o.id}">Marcar como pagado</button></div>`;
       if(o.estado==="aceptado")a+=`<div class="row"><input data-n="${o.id}" placeholder="Número de atención" value="${esc(keep[o.id]??o.nro)}"><button data-s="${o.id}" style="flex:0 0 auto">${o.nro?"Editar número":"Guardar"}</button></div>`;
-      if(o.estado==="rechazado")a+=`<div class="row"><button class="no" data-xo="${o.id}">Eliminar orden</button></div>`;
+      a+=`<div class="row"><button class="gh" style="color:var(--no)" data-xo="${o.id}">Eliminar orden</button></div>`;
     }
-    return `<div class="card ord"><div class="top"><div><b>${esc(o.nombres)} ${esc(o.apellidos)}</b>${adm&&o.visto===false?' <span class="badge" style="background:#c08a1a">Nueva</span>':""}<small>${esc(o.rut)} · Nac. ${esc(fdate(o.fnac))}</small></div>${b}</div>
+    return `<div class="card ord"><div class="top"><div><b>${esc(o.nombres)} ${esc(o.apellidos)}</b>${adm&&o.visto===false?' <span class="badge" style="background:#c08a1a">Nueva</span>':""}<small>${esc(o.rut)} · Nac. ${esc(fdate(o.fnac))}</small></div><div style="text-align:right">${b}${payBadge(o)?"<br>"+payBadge(o):""}</div></div>
     ${adm?`<small>Convenio: <b>${esc(o.empresa)}</b></small>`:""}
     <div style="margin:8px 0">${o.analisis.map(esc).join(" · ")}</div>
     <div class="fl"><b>Sede:</b> ${esc(o.sede||"—")}</div><div class="fl"><b>Tubos:</b> ${esc(tubosText(o))}</div>${o.editado?'<small>Editado por administración</small>':""}
     <div>Monto: ${clp(o.monto)} · Comisión ${o.pct}%: ${clp(o.comision)}</div>
-    ${adm?`<div><b>Total que queda (monto − comisión):</b> ${clp(o.monto-o.comision)}</div>`:""}
+    ${payLine(o,adm)}
+    ${o.estado==="rechazado"&&o.motivo?`<div class="mot"><b>Motivo del rechazo:</b> ${esc(o.motivo)}</div>`:""}
     ${o.nro?`<div><b>N° de atención:</b> ${esc(o.nro)}</div>`:""}
     <div class="fl"><b>Orden médica:</b> ${esc(o.archivo)} ${fb(o.id,"f1")}</div>
-    <div class="fl"><b>Comprobante de transferencia:</b> ${esc(o.comprobante)} ${fb(o.id,"f2")}</div>${a}</div>`;
+    ${o.p2?`<div class="fl"><b>Comprobante de transferencia:</b> ${esc(o.comprobante)} ${fb(o.id,"f2")}</div>`:""}${a}</div>`;
   }).join("");
+}
+async function setOrder(id,upd){
+  const {error}=await sb.from("orders").update(upd).eq("id",id);
+  if(error)toast("No se pudo guardar: "+error.message,"⚠ ");
+  await loadOrders(true);
 }
 $("list").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b||!me)return;
@@ -415,26 +502,37 @@ $("list").addEventListener("click",async ev=>{
   if(me.role!=="admin")return;
   if(b.dataset.e){openEdit(b.dataset.e);return}
   if(b.dataset.xo){
-    const x=orders.find(z=>z.id===b.dataset.xo);if(!x||x.estado!=="rechazado")return;
+    const x=orders.find(z=>z.id===b.dataset.xo);if(!x)return;
     if(!confirm("¿Eliminar definitivamente la orden de "+x.nombres+" "+x.apellidos+" ("+x.empresa+")? Se borran también sus archivos y no se puede deshacer."))return;
     b.disabled=true;
-    const {data,error}=await sb.from("orders").delete().eq("id",x.id).eq("estado","rechazado").select("id");
+    const {data,error}=await sb.from("orders").delete().eq("id",x.id).select("id");
     if(error||!data||!data.length){toast("No se pudo eliminar la orden.","⚠ ");b.disabled=false;return}
-    await sb.storage.from("documentos").remove([x.p1,x.p2]);
+    await sb.storage.from("documentos").remove([x.p1,x.p2].filter(Boolean));
     toast("Orden eliminada.","✔ ");await loadOrders(true);return;
   }
-  const id=b.dataset.id||b.dataset.s,o=orders.find(x=>x.id===id);if(!o)return;
-  let upd=null;
-  if(b.dataset.a==="aceptado"){if(o.estado==="aceptado")return;upd={estado:"aceptado",aceptado_at:new Date().toISOString()}}
-  else if(b.dataset.a==="rechazado"){if(o.estado==="rechazado")return;upd={estado:"rechazado",nro_atencion:"",aceptado_at:null}}
-  else if(b.dataset.s){const i=document.querySelector('input[data-n="'+CSS.escape(id)+'"]'),v=i?i.value.trim():"";if(!v)return;upd={nro_atencion:v}}
-  if(!upd)return;
-  b.disabled=true;
-  const {error}=await sb.from("orders").update(upd).eq("id",id);
-  if(error)toast("No se pudo guardar: "+error.message,"⚠ ");
-  await loadOrders(true);
+  const id=b.dataset.acc||b.dataset.rej||b.dataset.pay||b.dataset.s,o=orders.find(x=>x.id===id);if(!o)return;
+  if(b.dataset.acc){
+    if(o.estado==="aceptado")return;
+    if(o.pmod==="semanal"){b.disabled=true;await setOrder(o.id,{estado:"aceptado",aceptado_at:new Date().toISOString(),pago:"pendiente"});return}
+    aid=o.id;$("acc_who").textContent=o.nombres+" "+o.apellidos+" · "+o.empresa;$("amodal").hidden=false;return;
+  }
+  if(b.dataset.rej){openRej({type:"ord",id:o.id,label:o.nombres+" "+o.apellidos+" · "+o.empresa});return}
+  if(b.dataset.pay){b.disabled=true;await setOrder(o.id,{pago:"pagado",pagado_at:new Date().toISOString()});return}
+  if(b.dataset.s){const i=document.querySelector('input[data-n="'+CSS.escape(id)+'"]'),v=i?i.value.trim():"";if(!v)return;b.disabled=true;await setOrder(o.id,{nro_atencion:v})}
 });
-
+$("acc_can").onclick=()=>{$("amodal").hidden=true};
+$("acc_pen").onclick=async()=>{$("amodal").hidden=true;await setOrder(aid,{estado:"aceptado",aceptado_at:new Date().toISOString(),pago:"pendiente"})};
+$("acc_paid").onclick=async()=>{$("amodal").hidden=true;const n=new Date().toISOString();await setOrder(aid,{estado:"aceptado",aceptado_at:n,pago:"pagado",pagado_at:n})};
+function openRej(ctx){rejCtx=ctx;$("rej_who").textContent=ctx.label||"";$("rej_mot").value="";$("rej_err").textContent="";$("jmodal").hidden=false}
+$("rej_can").onclick=()=>{$("jmodal").hidden=true};
+$("rej_ok").onclick=async()=>{
+  const m=$("rej_mot").value.trim();
+  if(m.length<3){$("rej_err").textContent="Escriba el motivo del rechazo.";return}
+  $("rej_ok").disabled=true;
+  if(rejCtx.type==="ord")await setOrder(rejCtx.id,{estado:"rechazado",motivo_rechazo:m,nro_atencion:"",aceptado_at:null,pago:"pendiente",pagado_at:null});
+  else{const {error}=await sb.from("supply_requests").update({estado:"rechazada",motivo:m}).eq("id",rejCtx.id);if(error)toast(error.message,"⚠ ");await loadReqs()}
+  $("rej_ok").disabled=false;$("jmodal").hidden=true;
+};
 /* ---------- archivos ---------- */
 async function signed(k,dl){
   const [id,w]=k.split("|"),o=orders.find(x=>x.id===id);if(!o)return null;
@@ -480,19 +578,37 @@ $("esave").onclick=async()=>{
 };
 
 /* ---------- ingresos (administrador) ---------- */
+function unpaidByEmp(){const m={};orders.filter(o=>o.estado==="aceptado"&&o.pago==="pendiente").forEach(o=>{const x=m[o.user]||(m[o.user]={id:o.user,name:o.empresa,k:0,t:0,mod:o.pmod,doc:o.doc});x.k++;x.t+=o.total});return Object.values(m).sort((a,b)=>b.t-a.t)}
+const unpaidHtml=l=>l.map(x=>`<div class="dr"><span><b>${esc(x.name)}</b><small style="display:block;color:var(--mu)">${x.k} ${x.k===1?"orden":"órdenes"} · pago ${x.mod} · ${x.doc}</small></span><span style="text-align:right"><b>${clp(x.t)}</b><br><button class="ok sm" data-payall="${x.id}">Marcar pagadas</button></span></div>`).join("");
+function renderImpaga(){
+  const c=$("impaga");if(!me||me.role!=="admin"){c.hidden=true;return}
+  const l=unpaidByEmp();$("t3").textContent="Ingresos"+(l.length?" ⚠":"");
+  c.hidden=!l.length||curView==="i";
+  if(l.length)c.innerHTML='<h2 style="color:var(--wa)">⚠ Empresas con órdenes impagas</h2>'+unpaidHtml(l);
+}
+async function payAll(id){
+  const x=unpaidByEmp().find(z=>z.id===id);if(!x||!confirm("¿Marcar como pagadas las "+x.k+" órdenes de "+x.name+" ("+clp(x.t)+")?"))return;
+  const {error}=await sb.from("orders").update({pago:"pagado",pagado_at:new Date().toISOString()}).eq("convenio_id",id).eq("estado","aceptado").eq("pago","pendiente");
+  if(error)toast("No se pudo guardar: "+error.message,"⚠ ");else toast("Órdenes marcadas como pagadas.","✔ ");
+  await loadOrders(true);
+}
+[$("impaga"),$("ipend")].forEach(c=>c.addEventListener("click",ev=>{const b=ev.target.closest("button[data-payall]");if(b)payAll(b.dataset.payall)}));
 const parts=o=>{const e=o.comision,v=o.vend||0,g=Math.round(o.monto*.5);return{e,v,g,n:o.monto-g-e-v}};
 const g4=p=>`<div class="g4"><div>Empresa<b>${clp(p.e)}</b></div><div>Vendedor<b>${clp(p.v)}</b></div><div>Novamed<b>${clp(p.n)}</b></div><div>Gamma<b>${clp(p.g)}</b></div></div>`;
 function renderIng(){
-  const acc=orders.filter(o=>o.estado==="aceptado").sort((a,b)=>(b.aceptado||0)-(a.aceptado||0));
+  const d1=$("ig1").value?new Date($("ig1").value+"T00:00:00").getTime():0,d2=$("ig2").value?new Date($("ig2").value+"T23:59:59.999").getTime():Infinity;
+  const when=o=>o.pagado||o.aceptado||o.creado;
+  const acc=orders.filter(o=>o.estado==="aceptado"&&o.pago==="pagado"&&when(o)>=d1&&when(o)<=d2).sort((a,b)=>when(b)-when(a));
   const T={e:0,v:0,n:0,g:0},by={};let m=0;
   acc.forEach(o=>{const p=parts(o);m+=o.monto;T.e+=p.e;T.v+=p.v;T.n+=p.n;T.g+=p.g;
     const b=by[o.empresa]||(by[o.empresa]={name:o.empresa,k:0,m:0,e:0,v:0,n:0,g:0,pct:o.pct,vn:o.vname,vp:o.vpct});
     b.k++;b.m+=o.monto;b.e+=p.e;b.v+=p.v;b.n+=p.n;b.g+=p.g});
   const w=x=>m?Math.max(0,x/m*100).toFixed(2):0;
   $("bar").innerHTML=`<i style="width:${w(T.e)}%;background:#c08a1a"></i><i style="width:${w(T.v)}%;background:#8a5fbf"></i><i style="width:${w(T.n)}%;background:#2a9d9f"></i><i style="width:${w(T.g)}%;background:#1f5fbf"></i>`;
-  $("k1").textContent=clp(m);$("kn").textContent=acc.length+(acc.length===1?" orden aceptada":" órdenes aceptadas");
+  $("k1").textContent=clp(m);$("kn").textContent=acc.length+(acc.length===1?" orden pagada":" órdenes pagadas");
   $("k2").textContent=clp(T.e);$("k6").textContent=clp(T.v);$("k3").textContent=clp(T.n);$("k4").textContent=clp(T.g);$("k5").textContent=clp(m);
-  const none='<div class="mu">Aún no hay órdenes aceptadas.</div>';
+  const none='<div class="mu">Sin órdenes pagadas en este período.</div>';
+  $("ipend").innerHTML=unpaidHtml(unpaidByEmp())||'<div class="mu">No hay órdenes impagas.</div>';
   $("ibyc").innerHTML=Object.values(by).map(b=>`<div class="card ord"><div class="top"><div><b>${esc(b.name)}</b><small>Empresa ${b.pct}%${b.vn?" · "+esc(b.vn)+" "+b.vp+"%":""}</small></div><small>${b.k} ${b.k===1?"orden":"órdenes"} · ${clp(b.m)}</small></div>${g4(b)}</div>`).join("")||none;
   $("ilist").innerHTML=acc.map(o=>`<div class="card ord"><div class="top"><div><b>${esc(o.nombres)} ${esc(o.apellidos)}</b><small>${esc(o.empresa)}${o.nro?" · N° "+esc(o.nro):""}${o.vname?" · Vendedor: "+esc(o.vname):""}</small></div><b>${clp(o.monto)}</b></div>${g4(parts(o))}</div>`).join("")||none;
 }
@@ -513,7 +629,7 @@ async function loadConvs(){
 }
 function renderConv(){
   $("cc").textContent=convs.length+" de 10 empresas creadas.";
-  $("clist").innerHTML=convs.map(c=>`<div class="card ord"><div class="top"><div><b>${esc(c.empresa)}</b><small>Usuario: ${esc(c.usuario)}${c.whatsapp?" · WhatsApp: "+esc(c.whatsapp):""}</small><small>Empresa ${c.epct}% · Vendedor: ${c.vname?esc(c.vname)+" "+c.vpct+"%":"sin vendedor"} · Novamed ${r2(50-c.epct-c.vpct)}% · Gamma 50%</small><small>${c.must_change?"Aún no cambia su clave inicial":"Clave propia definida por la empresa"}</small></div><button class="no" data-del="${c.id}" style="flex:0 0 auto">Eliminar</button></div>
+  $("clist").innerHTML=convs.map(c=>`<div class="card ord"><div class="top"><div><b>${esc(c.empresa)}</b><small>Usuario: ${esc(c.usuario)}${c.whatsapp?" · WhatsApp: "+esc(c.whatsapp):""}</small><small>Empresa ${c.epct}% · Vendedor: ${c.vname?esc(c.vname)+" "+c.vpct+"%":"sin vendedor"} · Novamed ${r2(50-c.epct-c.vpct)}% · Gamma 50%</small><small>Pago ${c.pago_modalidad||"diario"} · ${c.documento||"boleta"}</small><small>${c.must_change?"Aún no cambia su clave inicial":"Clave propia definida por la empresa"}</small></div><button class="no" data-del="${c.id}" style="flex:0 0 auto">Eliminar</button></div>
     <div class="row">${creds[c.id]?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(waUrl(c,creds[c.id]))}">Enviar datos por WhatsApp</a>`:""}<button class="gh" data-ec="${c.id}">Editar comisiones</button><button class="gh" data-rs="${c.id}">Restablecer clave</button></div></div>`).join("");
 }
 const num=v=>{const n=Number(String(v).trim().replace(",","."));return v===""||!isFinite(n)?NaN:n};
@@ -534,11 +650,11 @@ $("cb").onclick=async()=>{
   if(!/^[a-z0-9._-]{3,30}$/.test(usuario)){e.textContent="El usuario debe tener 3 a 30 caracteres: letras, números, punto o guion, sin espacios.";return}
   const pm=pctMsg(pc,vp);if(pm){e.textContent=pm;return}
   $("cb").disabled=true;
-  const {data,error}=await sb.functions.invoke("admin-users",{body:{action:"create",empresa,usuario,clave,whatsapp,vendedor,comision_pct:pc,vendedor_pct:vp}});
+  const {data,error}=await sb.functions.invoke("admin-users",{body:{action:"create",empresa,usuario,clave,whatsapp,vendedor,comision_pct:pc,vendedor_pct:vp,pago_modalidad:$("cpm").value,documento:$("cdoc").value}});
   $("cb").disabled=false;
   if(error||(data&&data.error)){e.textContent=await fnErr(data,error);return}
   creds[data.id]=clave;
-  ["cn","cu","cp","cw","cvn"].forEach(i=>$(i).value="");$("cpc").value="20";$("cvp").value="0";nvCreate();
+  ["cn","cu","cp","cw","cvn"].forEach(i=>$(i).value="");$("cpc").value="20";$("cvp").value="0";$("cpm").value="diario";$("cdoc").value="boleta";nvCreate();
   await loadConvs();
   const c=convs.find(x=>x.id===data.id);
   if(c)$("cok").innerHTML=`<a class="btn wa" target="_blank" rel="noopener" href="${esc(waUrl(c,clave))}">Enviar datos de acceso por WhatsApp a ${esc(empresa)}</a>`;
@@ -552,14 +668,14 @@ $("msave").onclick=async()=>{
   const pc=num($("mcp").value),vp=num($("mvp").value===""?"0":$("mvp").value),pm=pctMsg(pc,vp);
   if(pm){e.textContent=pm;return}
   $("msave").disabled=true;
-  const {data,error}=await sb.functions.invoke("admin-users",{body:{action:"config",id:cid,comision_pct:pc,vendedor:$("mvn").value.trim(),vendedor_pct:vp}});
+  const {data,error}=await sb.functions.invoke("admin-users",{body:{action:"config",id:cid,comision_pct:pc,vendedor:$("mvn").value.trim(),vendedor_pct:vp,pago_modalidad:$("mpm").value,documento:$("mdoc").value}});
   $("msave").disabled=false;
   if(error||(data&&data.error)){e.textContent=await fnErr(data,error);return}
   $("cmodal").hidden=true;await loadConvs();toast("Comisiones actualizadas. Rigen para las órdenes nuevas.","✔ ");
 };
 $("clist").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;
-  if(b.dataset.ec){const c=convs.find(x=>x.id===b.dataset.ec);if(!c)return;cid=c.id;$("mname").textContent=c.empresa;$("mcp").value=c.epct;$("mvn").value=c.vname;$("mvp").value=c.vpct;$("merr").textContent="";nvEdit();$("cmodal").hidden=false;return}
+  if(b.dataset.ec){const c=convs.find(x=>x.id===b.dataset.ec);if(!c)return;cid=c.id;$("mname").textContent=c.empresa;$("mcp").value=c.epct;$("mvn").value=c.vname;$("mvp").value=c.vpct;$("mpm").value=c.pago_modalidad||"diario";$("mdoc").value=c.documento||"boleta";$("merr").textContent="";nvEdit();$("cmodal").hidden=false;return}
   if(b.dataset.rs){rid=b.dataset.rs;$("rn").value="";$("rerr").textContent="";$("rname").textContent=(convs.find(c=>c.id===rid)||{}).empresa||"";$("rmodal").hidden=false;return}
   if(b.dataset.del){
     const c=convs.find(x=>x.id===b.dataset.del);
@@ -601,40 +717,130 @@ $("psave").onclick=async()=>{
 };
 
 /* ---------- informe Excel ---------- */
+function saveXlsx(wb,name){const data=XLSX.write(wb,{type:"array",bookType:"xlsx"});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=name+"-"+todayStr()+".xlsx";document.body.appendChild(a);a.click();a.remove()}
 $("xl").onclick=()=>{
   const m=$("xlmsg");
   if(!window.XLSX){m.textContent="No se pudo cargar el generador de Excel.";return}
-  if(me.role!=="admin"){
-    const mine=visible();
-    if(!mine.length){m.textContent="No hay órdenes para exportar.";return}
-    const acc=mine.filter(o=>o.estado==="aceptado");
-    const sum=[{Empresa:me.empresa,Órdenes:mine.length,Aceptadas:acc.length,Rechazadas:mine.filter(o=>o.estado==="rechazado").length,Pendientes:mine.filter(o=>o.estado==="pendiente").length,"Monto nivel 1 total":mine.reduce((a,o)=>a+o.monto,0),"Comisión total":mine.reduce((a,o)=>a+o.comision,0),"Comisión (solo aceptadas)":acc.reduce((a,o)=>a+o.comision,0)}];
-    const det=mine.map(o=>({Fecha:new Date(o.creado).toLocaleDateString("es-CL"),Paciente:o.nombres+" "+o.apellidos,RUT:o.rut,"Fecha de nacimiento":fdate(o.fnac),Sede:o.sede,Tubos:tubosText(o),"Análisis":o.analisis.join(", "),"Monto nivel 1":o.monto,"% comisión":o.pct,"Comisión":o.comision,Estado:o.estado,"N° atención":o.nro}));
-    const wb2=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb2,XLSX.utils.json_to_sheet(sum),"Resumen");
-    XLSX.utils.book_append_sheet(wb2,XLSX.utils.json_to_sheet(det),"Mis órdenes");
-    const d2=XLSX.write(wb2,{type:"array",bookType:"xlsx"});
-    const a2=document.createElement("a");a2.href=URL.createObjectURL(new Blob([d2]));a2.download="mis-ordenes-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.appendChild(a2);a2.click();a2.remove();m.textContent="Archivo generado con "+mine.length+(mine.length===1?" orden.":" órdenes.");
-    return;
-  }
-  const rows=visible(),by={};
-  const K=["Ingresos","Aceptados","Rechazados","Pendientes","Monto ingresado","Monto pagado (aceptados)","Empresa (aceptados)","Vendedor (aceptados)","Novamed (aceptados)","Gamma 50% (aceptados)"];
-  rows.forEach(o=>{
-    const r=by[o.empresa]||(by[o.empresa]={Convenio:o.empresa,"% empresa":o.pct,Vendedor:o.vname||"","% vendedor":o.vpct||0,...Object.fromEntries(K.map(k=>[k,0]))});
-    r.Ingresos++;r["Monto ingresado"]+=o.monto;
-    if(o.estado==="aceptado"){r.Aceptados++;r["Monto pagado (aceptados)"]+=o.monto;const q=parts(o);r["Empresa (aceptados)"]+=q.e;r["Vendedor (aceptados)"]+=q.v;r["Novamed (aceptados)"]+=q.n;r["Gamma 50% (aceptados)"]+=q.g}
-    else if(o.estado==="rechazado")r.Rechazados++;else r.Pendientes++;
-  });
-  const res=Object.values(by);
-  if(!res.length){m.textContent="No hay órdenes para informar.";return}
-  const tot={Convenio:"TOTAL"};K.forEach(k=>tot[k]=res.reduce((a,r)=>a+r[k],0));res.push(tot);
-  const det=rows.map(o=>{const q=parts(o),ok=o.estado==="aceptado";return{Fecha:new Date(o.creado).toLocaleDateString("es-CL"),Convenio:o.empresa,Paciente:o.nombres+" "+o.apellidos,RUT:o.rut,Sede:o.sede,Tubos:tubosText(o),"Análisis":o.analisis.join(", "),Monto:o.monto,"% empresa":o.pct,"Comisión empresa":o.comision,Vendedor:o.vname||"","Comisión vendedor":ok?q.v:"","Novamed":ok?q.n:"","Gamma 50%":ok?q.g:"",Estado:o.estado,"N° atención":o.nro}});
+  const rows=visible();
+  if(!rows.length){m.textContent="No hay órdenes en el período para exportar.";return}
   const wb=XLSX.utils.book_new();
+  if(me.role!=="admin"){
+    const acc=rows.filter(o=>o.estado==="aceptado"),sm=(l,f)=>l.reduce((a,o)=>a+f(o),0);
+    const sum=[{Empresa:me.empresa,Órdenes:rows.length,Aceptadas:acc.length,Rechazadas:rows.filter(o=>o.estado==="rechazado").length,Pendientes:rows.filter(o=>o.estado==="pendiente").length,"Monto nivel 1 total":sm(rows,o=>o.monto),"Comisión total":sm(rows,o=>o.comision),"Comisión (solo aceptadas)":sm(acc,o=>o.comision),"Total a pagar (aceptadas)":sm(acc,o=>o.total),"Total ya pagado":sm(acc.filter(o=>o.pago==="pagado"),o=>o.total),"Total por pagar":sm(acc.filter(o=>o.pago!=="pagado"),o=>o.total)}];
+    const det=rows.map(o=>({Fecha:new Date(o.creado).toLocaleDateString("es-CL"),Paciente:o.nombres+" "+o.apellidos,RUT:o.rut,"Fecha de nacimiento":fdate(o.fnac),Sede:o.sede,Tubos:tubosText(o),"Análisis":o.analisis.join(", "),"Monto nivel 1":o.monto,"% comisión":o.pct,"Comisión":o.comision,Documento:o.doc,"Total a pagar":o.total,Estado:o.estado,Pago:o.estado==="aceptado"?o.pago:"","N° atención":o.nro,"Motivo rechazo":o.motivo}));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Resumen");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(det),"Mis órdenes");
+    saveXlsx(wb,"mis-ordenes");m.textContent="Archivo generado con "+rows.length+(rows.length===1?" orden.":" órdenes.");return;
+  }
+  const K=["Órdenes","Aceptadas","Rechazadas","Pendientes","Pagadas","Por cobrar","Monto pagado (nivel 1)","Monto por cobrar (nivel 1)","Empresa (pagadas)","Vendedor (pagadas)","Novamed (pagadas)","Gamma 50% (pagadas)"],by={};
+  rows.forEach(o=>{
+    const r=by[o.empresa]||(by[o.empresa]={Convenio:o.empresa,"% empresa":o.pct,Vendedor:o.vname||"","% vendedor":o.vpct||0,Pago:o.pmod,Documento:o.doc,...Object.fromEntries(K.map(k=>[k,0]))});
+    r["Órdenes"]++;
+    if(o.estado==="aceptado"){r.Aceptadas++;
+      if(o.pago==="pagado"){r.Pagadas++;r["Monto pagado (nivel 1)"]+=o.monto;const q=parts(o);r["Empresa (pagadas)"]+=q.e;r["Vendedor (pagadas)"]+=q.v;r["Novamed (pagadas)"]+=q.n;r["Gamma 50% (pagadas)"]+=q.g}
+      else{r["Por cobrar"]++;r["Monto por cobrar (nivel 1)"]+=o.monto}}
+    else if(o.estado==="rechazado")r.Rechazadas++;else r.Pendientes++;
+  });
+  const res=Object.values(by),tot={Convenio:"TOTAL"};K.forEach(k=>tot[k]=res.reduce((a,r)=>a+r[k],0));res.push(tot);
+  const det=rows.map(o=>{const q=parts(o),ok=o.estado==="aceptado"&&o.pago==="pagado";return{Fecha:new Date(o.creado).toLocaleDateString("es-CL"),Convenio:o.empresa,Paciente:o.nombres+" "+o.apellidos,RUT:o.rut,Sede:o.sede,Tubos:tubosText(o),"Análisis":o.analisis.join(", "),Monto:o.monto,"% empresa":o.pct,"Comisión empresa":o.comision,Vendedor:o.vname||"","Comisión vendedor":ok?q.v:"",Novamed:ok?q.n:"","Gamma 50%":ok?q.g:"",Documento:o.doc,"Total a pagar":o.total,Estado:o.estado,Pago:o.estado==="aceptado"?o.pago:"","N° atención":o.nro,"Motivo rechazo":o.motivo}});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(res),"Resumen por convenio");
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(det),"Detalle");
-  const data=XLSX.write(wb,{type:"array",bookType:"xlsx"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download="informe-ingresos-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.appendChild(a);a.click();a.remove();m.textContent="Informe generado.";
+  saveXlsx(wb,"informe-ingresos");m.textContent="Informe generado.";
 };
+
+/* ---------- solicitudes de insumos ---------- */
+const INS=[["lila","Tubos lila"],["amarillo","Tubo amarillo"],["celeste","Tubo celeste"],["gris","Tubo gris"],["orina","Frasco de orina"],["alcohol","Alcohol pad"],["ligadura","Ligadura"],["vacutainer","Vacutainer"],["camisa","Camisa"]];
+const INSN=Object.fromEntries(INS);
+const optsQ=(sel,max)=>'<option value="0">–</option>'+Array.from({length:max||50},(_,i)=>`<option value="${i+1}"${i+1===sel?" selected":""}>${i+1}</option>`).join("");
+$("rq_items").innerHTML=INS.map(([k,n])=>`<div class="irow"><span>${n} <span class="mu">(unidad)</span></span><select data-q="${k}">${optsQ(0)}</select></div>`).join("");
+document.querySelectorAll('input[name="rqe"]').forEach(r=>r.addEventListener("change",()=>{$("rq_dir").hidden=document.querySelector('input[name="rqe"]:checked').value!=="domicilio"}));
+const itemsText=it=>INS.filter(([k])=>it&&it[k]>0).map(([k,n])=>n+" "+it[k]).join(" · ")||"—";
+function reqForm(){const items={};let tot=0;document.querySelectorAll("#rq_items select").forEach(s=>{const q=+s.value;items[s.dataset.q]=q;tot+=q});return{empresa:me.empresa,solicitante:$("rq_nom").value.trim(),fecha:fdate(todayStr()),entrega:document.querySelector('input[name="rqe"]:checked').value,direccion:$("rq_dir").value.trim(),items,tot}}
+function reqErr(d){if(!d.solicitante)return"Escriba el nombre de quien solicita.";if(!d.tot)return"Seleccione la cantidad de al menos un insumo.";if(d.entrega==="domicilio"&&!d.direccion)return"Indique la dirección de envío.";return""}
+function pdfSolicitud(d){
+  if(!window.jspdf){toast("No se pudo cargar el generador de PDF.","⚠ ");return}
+  const doc=new window.jspdf.jsPDF();
+  try{doc.addImage(document.querySelector(".hd img").src,"PNG",14,10,50,13.3)}catch(e){}
+  doc.setFontSize(16);doc.setFont("helvetica","bold");doc.text("Solicitud de insumos",14,36);doc.setFontSize(11);
+  let y=46;const line=(k,v)=>{doc.setFont("helvetica","bold");doc.text(k,14,y);doc.setFont("helvetica","normal");doc.text(String(v),50,y);y+=7};
+  line("Empresa:",d.empresa);line("Solicita:",d.solicitante);line("Fecha:",d.fecha);
+  line("Entrega:",d.entrega==="retiro"?"Retiro Padre Hurtado - El Trébol 596":"Envío a domicilio");
+  if(d.entrega==="domicilio")line("Dirección:",d.direccion||"-");
+  if(d.estado)line("Estado:",d.estado);
+  y+=4;doc.setFont("helvetica","bold");doc.text("Insumo",14,y);doc.text("Cantidad",110,y);if(d.entregado)doc.text("Entregado",150,y);y+=3;doc.line(14,y,196,y);y+=7;doc.setFont("helvetica","normal");
+  INS.forEach(([k,n])=>{const q=d.items[k]||0;if(!q&&!(d.entregado&&d.entregado[k]))return;doc.text(n+" (unidad)",14,y);doc.text(String(q),110,y);if(d.entregado)doc.text(String(d.entregado[k]||0),150,y);y+=7});
+  if(d.motivo){y+=4;doc.text("Motivo del rechazo: "+d.motivo,14,y)}
+  doc.save("solicitud-insumos-"+d.empresa.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-"+d.fecha.split("-").reverse().join("")+".pdf");
+}
+const reqData=r=>({empresa:r.empresa,solicitante:r.solicitante,fecha:fdate(new Date(r.creado).toISOString().slice(0,10)),entrega:r.entrega,direccion:r.direccion,items:r.items,estado:r.estado==="pendiente"?"Pendiente":r.estado==="aceptada"?"Aceptada":"Rechazada",entregado:r.estado==="aceptada"?r.entregado:null,motivo:r.estado==="rechazada"?r.motivo:""});
+$("rq_pdf").onclick=()=>{const d=reqForm(),e=reqErr(d);$("rq_err").textContent=e;if(!e)pdfSolicitud(d)};
+$("rq_send").onclick=async()=>{
+  const d=reqForm(),e=reqErr(d);$("rq_err").textContent=e;if(e)return;
+  $("rq_send").disabled=true;
+  const {error}=await sb.from("supply_requests").insert({solicitante:d.solicitante,items:d.items,entrega:d.entrega,direccion:d.direccion});
+  $("rq_send").disabled=false;
+  if(error){$("rq_err").textContent="No se pudo enviar la solicitud: "+error.message;return}
+  document.querySelectorAll("#rq_items select").forEach(s=>s.value="0");$("rq_nom").value="";$("rq_dir").value="";
+  toast("Solicitud enviada al laboratorio.","✔ ");await loadReqs();
+};
+const reqBadge=r=>r.estado==="aceptada"?'<span class="badge b-a">Aceptada</span>':r.estado==="rechazada"?'<span class="badge b-r">Rechazada</span>':'<span class="badge b-p">Pendiente</span>';
+function renderReq(){
+  if(!me||me.role==="admin")return;
+  $("rq_emp").value=me.empresa;
+  $("rq_list").innerHTML=reqs.length?reqs.map(r=>`<div class="card ord"><div class="top"><div><b>${esc(fdate(new Date(r.creado).toISOString().slice(0,10)))}</b><small>Solicita: ${esc(r.solicitante)} · ${r.entrega==="retiro"?"Retiro Padre Hurtado":"Envío: "+esc(r.direccion)}</small></div>${reqBadge(r)}</div>
+    <div style="margin:8px 0"><b>Pedido:</b> ${esc(itemsText(r.items))}</div>
+    ${r.estado==="aceptada"?`<div><b>Entregado:</b> ${esc(itemsText(r.entregado))}</div>`:""}
+    ${r.estado==="rechazada"?`<div class="mot"><b>Motivo del rechazo:</b> ${esc(r.motivo)}</div>`:""}
+    <div class="row"><button class="gh" data-rpdf="${r.id}">Descargar PDF</button></div></div>`).join(""):'<div class="mu">Aún no ha enviado solicitudes.</div>';
+}
+$("rq_list").addEventListener("click",ev=>{const b=ev.target.closest("button[data-rpdf]");if(!b)return;const r=reqs.find(x=>x.id===b.dataset.rpdf);if(r)pdfSolicitud(reqData(r))});
+
+/* ---------- solicitudes de insumos (administrador) ---------- */
+function renderSup(){
+  if(!me||me.role!=="admin")return;
+  const keep={};document.querySelectorAll("#suplist select").forEach(s=>keep[s.dataset.rq+"|"+s.dataset.k]=s.value);
+  const pend=reqs.filter(r=>r.estado==="pendiente"),done=reqs.filter(r=>r.estado!=="pendiente").slice(0,30);
+  const head=r=>`<div class="top"><div><b>${esc(r.empresa)}</b><small>Solicita: ${esc(r.solicitante)} · ${esc(fdate(new Date(r.creado).toISOString().slice(0,10)))}</small><small>${r.entrega==="retiro"?"Retiro Padre Hurtado - El Trébol 596":"Envío a domicilio: "+esc(r.direccion)}</small></div>${reqBadge(r)}</div>`;
+  $("suplist").innerHTML=(pend.length?pend.map(r=>`<div class="card ord">${head(r)}
+    <div class="sg h" style="margin-top:8px"><span>Insumo</span><span>Pidió</span><span>Stock</span><span>Entregar</span></div>
+    ${INS.filter(([k])=>r.items[k]>0).map(([k,n])=>{const q=r.items[k],st=stock[k]||0,def=keep[r.id+"|"+k]!==undefined?+keep[r.id+"|"+k]:Math.min(q,st);return `<div class="sg"><span>${n}</span><span>${q}</span><span style="${st<q?"color:var(--no);font-weight:600":""}">${st}</span><span><select data-rq="${r.id}" data-k="${k}">${optsQ(def)}</select></span></div>`}).join("")}
+    <div class="mu" style="margin-top:6px">Modifique las cantidades a entregar según su stock. El stock en rojo es menor a lo pedido.</div>
+    <div class="row"><button class="ok" data-sacc="${r.id}">Aceptar con estas cantidades</button><button class="no" data-srej="${r.id}">Rechazar</button></div>
+    <div class="row"><button class="gh" data-spdf="${r.id}">Descargar PDF</button></div></div>`).join(""):'<div class="mu">No hay solicitudes pendientes.</div>')+
+  (done.length?'<h2 style="margin-top:18px">Resueltas</h2>'+done.map(r=>`<div class="card ord">${head(r)}<div style="margin:8px 0"><b>Pedido:</b> ${esc(itemsText(r.items))}</div>${r.estado==="aceptada"?`<div><b>Entregado:</b> ${esc(itemsText(r.entregado))}</div>`:`<div class="mot"><b>Motivo:</b> ${esc(r.motivo)}</div>`}<div class="row"><button class="gh" data-spdf="${r.id}">Descargar PDF</button></div></div>`).join(""):"");
+}
+const errMsg=e=>(e.message||"Error").replace(/Stock insuficiente de (\w+)/,(m,k)=>"Stock insuficiente de "+(INSN[k]||k));
+$("suplist").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.spdf){const r=reqs.find(x=>x.id===b.dataset.spdf);if(r)pdfSolicitud(reqData(r));return}
+  if(b.dataset.srej){const r=reqs.find(x=>x.id===b.dataset.srej);openRej({type:"sup",id:b.dataset.srej,label:r?r.empresa:""});return}
+  if(b.dataset.sacc){
+    const id=b.dataset.sacc,ent={};document.querySelectorAll('#suplist select[data-rq="'+id+'"]').forEach(s=>ent[s.dataset.k]=+s.value);
+    b.disabled=true;
+    const {error}=await sb.from("supply_requests").update({estado:"aceptada",entregado:ent}).eq("id",id);
+    if(error)toast(errMsg(error),"⚠ ");else toast("Solicitud aceptada y stock descontado.","✔ ");
+    await loadReqs();
+  }
+});
+
+/* ---------- inventario (administrador) ---------- */
+function renderInv(){
+  if(!me||me.role!=="admin")return;
+  const K=["lila","amarillo","celeste","gris","orina"],by={};
+  reqs.filter(r=>r.estado==="aceptada").forEach(r=>{const x=by[r.convenio_id]||(by[r.convenio_id]={n:r.empresa,e:{},u:{}});K.forEach(k=>x.e[k]=(x.e[k]||0)+(+(r.entregado||{})[k]||0))});
+  orders.forEach(o=>{const x=by[o.user]||(by[o.user]={n:o.empresa,e:{},u:{}});K.forEach(k=>x.u[k]=(x.u[k]||0)+(+(o.tubos||{})[k]||0))});
+  const emp=Object.values(by).sort((a,b)=>a.n.localeCompare(b.n));
+  $("invctl").innerHTML=emp.length?emp.map(x=>`<p style="margin:12px 0 4px"><b>${esc(x.n)}</b></p><div class="sg h"><span>Tubo</span><span>Entreg.</span><span>Usados</span><span>Saldo</span></div>${K.map(k=>{const e=x.e[k]||0,u=x.u[k]||0,s=e-u;return `<div class="sg"><span>${INSN[k]}</span><span>${e}</span><span>${u}</span><span style="${s<0?"color:var(--no);font-weight:600":s>0?"color:var(--ok);font-weight:600":""}">${s}</span></div>`}).join("")}`).join(""):'<div class="mu" style="margin-top:8px">Aún no hay movimientos.</div>';
+  const a=document.activeElement;if(a&&a.closest&&a.closest("#invstock"))return;
+  $("invstock").innerHTML=INS.map(([k,n])=>`<div class="irow"><span>${n}</span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" data-sk="${k}" value="${stock[k]||0}" style="width:90px"><button class="gh sm" data-ssave="${k}">Guardar</button></span></div>`).join("");
+}
+$("invstock").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button[data-ssave]");if(!b)return;
+  const k=b.dataset.ssave,i=document.querySelector('#invstock input[data-sk="'+k+'"]'),v=Math.max(0,Math.floor(+i.value));
+  if(!isFinite(v)){toast("Escriba un número válido.","⚠ ");return}
+  const {error}=await sb.from("insumos_stock").update({stock:v}).eq("clave",k);
+  if(error)toast(error.message,"⚠ ");else{stock[k]=v;toast("Stock de "+INSN[k]+" actualizado.","✔ ")}
+});
 
 /* ---------- inicio ---------- */
 (async()=>{
